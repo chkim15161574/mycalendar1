@@ -1,6 +1,7 @@
--- mycalendar 데이터베이스 스키마 (PostgreSQL 17)
+-- mycalendar 초기 스키마 마이그레이션 (PostgreSQL 17)
 -- 출처: docs/7-erd.md v0.1 (테이블 2장, 제약 3.1, 인덱스 3.2)
--- 적용: psql "$DATABASE_URL" --single-transaction -f backend/schema.sql
+-- 적용: backend/에서 npm run migrate (테스트 DB는 npm run migrate:test). 트랜잭션은 scripts/migrate.js가 열므로 이 파일에 BEGIN/COMMIT을 넣지 않는다.
+-- 적용된 뒤에는 수정하지 않고 새 번호 파일로 변경한다(설계 원칙 5.4).
 -- 제약 이름은 409 매핑(설계 원칙 3.4)에 쓰이므로 바꾸지 않는다.
 
 CREATE TABLE users (

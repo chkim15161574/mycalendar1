@@ -1,0 +1,665 @@
+:root {
+  --color-primary: #5b5fef;
+  --color-primary-hover: #4a4ed8;
+  --color-primary-weak: #eef0ff;
+  --color-text: #222222;
+  --color-text-sub: #666666;
+  --color-text-muted: #999999;
+  --color-border: #e1e1e1;
+  --color-border-input: #cccccc;
+  --color-bg: #ffffff;
+  --color-bg-sub: #f7f8fa;
+  --color-today-bg: #f3f8fd;
+  --color-sunday: #e5383b;
+  --color-now-line: #f05a3c;
+  --color-danger: #e5383b;
+
+  --status-not-started-fg: #666666;
+  --status-not-started-bg: #f1f1f1;
+  --status-in-progress-fg: #5b5fef;
+  --status-in-progress-bg: #eef0ff;
+  --status-done-fg: #2e7d32;
+  --status-done-bg: #e8f5e9;
+  --status-overdue-fg: #e5383b;
+  --status-overdue-bg: #fdecec;
+
+  --font-family:
+    'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', system-ui, sans-serif;
+  --radius: 2px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  /* shortcut: @media 조건에는 var()를 쓸 수 없어 리터럴을 쓴다. 값 변경 시 함께 수정(파일 끝 모바일 블록은 767.98px — 확대·DPI 배율로 폭이 767.x가 되어도 모바일로 판정) */
+  --bp-mobile-max: 767px;
+  --bp-tablet-max: 1023px;
+
+  color-scheme: light;
+}
+
+/* 다크 모드: 9-style 토큰만 재정의(사용자 선택, lib/theme.ts) */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-primary: #7b7ff5;
+  --color-primary-hover: #9195f7;
+  --color-primary-weak: #2a2c4a;
+  --color-text: #e6e6e6;
+  --color-text-sub: #b0b0b0;
+  --color-text-muted: #808080;
+  --color-border: #3a3a3a;
+  --color-border-input: #555555;
+  --color-bg: #1c1c1e;
+  --color-bg-sub: #26262a;
+  --color-today-bg: #23303d;
+  --color-sunday: #ff6b6e;
+  --color-now-line: #ff7a5c;
+  --color-danger: #ff6b6e;
+
+  --status-not-started-fg: #b0b0b0;
+  --status-not-started-bg: #2e2e2e;
+  --status-in-progress-fg: #9fa2ff;
+  --status-in-progress-bg: #2a2c4a;
+  --status-done-fg: #81c784;
+  --status-done-bg: #1f3322;
+  --status-overdue-fg: #ff8a8c;
+  --status-overdue-bg: #3d2224;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 44px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.app-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.app-nav {
+  display: flex;
+  height: 100%;
+}
+
+.app-nav a {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--color-text);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.app-nav a[aria-current='page'] {
+  font-weight: 700;
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.app-logout {
+  margin-left: auto;
+}
+
+.app-main {
+  padding: var(--space-4);
+}
+
+.btn {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  font-size: 13px;
+  color: var(--color-text);
+  cursor: pointer;
+  /* <Link className="btn"> 도 버튼처럼 보이게 */
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #fff;
+}
+
+.dialog {
+  width: 360px;
+  max-width: calc(100% - 32px);
+  padding: var(--space-4);
+  border: none;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.dialog h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.field-error {
+  margin: var(--space-1) 0 0;
+  font-size: 12px;
+  color: var(--color-danger);
+}
+
+.btn-primary {
+  height: 32px;
+  padding: 0 var(--space-4);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+.input {
+  width: 100%;
+  height: 26px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.input:focus {
+  border-color: var(--color-text);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.form-field {
+  margin-bottom: var(--space-3);
+}
+
+.form-field label {
+  display: inline-block;
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}
+
+.field-hint {
+  margin-left: var(--space-1);
+  font-size: 12px;
+  color: var(--color-text-sub);
+}
+
+.form-success {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: 12px;
+  color: var(--color-text-sub);
+}
+
+.label-text {
+  display: inline-block;
+  min-width: 56px;
+  font-weight: 700;
+}
+
+.auth-page {
+  max-width: 360px;
+  margin: var(--space-6) auto;
+  padding: 0 var(--space-4);
+}
+
+.auth-page .app-name,
+.auth-page h1 {
+  text-align: center;
+}
+
+.auth-page h1 {
+  margin: var(--space-2) 0 var(--space-4);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.auth-page .btn-primary {
+  width: 100%;
+}
+
+.auth-switch {
+  margin-top: var(--space-4);
+  text-align: center;
+  color: var(--color-text-sub);
+}
+
+.auth-switch a {
+  color: var(--color-primary);
+}
+
+.section {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.section h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.inline-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.inline-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.category-list {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.category-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.schedule-form {
+  max-width: 578px;
+}
+.schedule-form .form-field {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  column-gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+.schedule-form .form-field > label {
+  margin-bottom: 0;
+}
+.schedule-form .form-field > :not(label) {
+  grid-column: 2;
+}
+.schedule-form textarea.input {
+  height: 80px;
+  padding: var(--space-2);
+}
+.schedule-form input[type='checkbox'] {
+  accent-color: var(--color-primary);
+  justify-self: start;
+}
+.form-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+.schedule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+.schedule-item {
+  display: grid;
+  grid-template-columns: 20px auto auto auto auto 1fr auto;
+  grid-template-areas:
+    'check title repeat status category . delete'
+    '. period period period period period .';
+  align-items: center;
+  column-gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.schedule-item:hover {
+  background: var(--color-bg-sub);
+}
+.item-check {
+  grid-area: check;
+  accent-color: var(--color-primary);
+}
+.item-title {
+  grid-area: title;
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 700;
+}
+.is-done .item-title {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+.schedule-item .badge-repeat {
+  grid-area: repeat;
+}
+.schedule-item .badge-NOT_STARTED,
+.schedule-item .badge-IN_PROGRESS,
+.schedule-item .badge-DONE,
+.schedule-item .badge-OVERDUE {
+  grid-area: status;
+}
+.schedule-item .field-error {
+  grid-column: 2 / -1;
+}
+.item-category {
+  grid-area: category;
+  color: var(--color-text-sub);
+}
+.item-period {
+  grid-area: period;
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+.item-delete {
+  grid-area: delete;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 9px;
+}
+.badge-NOT_STARTED {
+  color: var(--status-not-started-fg);
+  background: var(--status-not-started-bg);
+}
+.badge-IN_PROGRESS {
+  color: var(--status-in-progress-fg);
+  background: var(--status-in-progress-bg);
+}
+.badge-DONE {
+  color: var(--status-done-fg);
+  background: var(--status-done-bg);
+}
+.badge-OVERDUE {
+  color: var(--status-overdue-fg);
+  background: var(--status-overdue-bg);
+}
+.badge-repeat {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-input);
+  color: var(--color-text-sub);
+}
+.btn-text {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--color-text-sub);
+  cursor: pointer;
+  font: inherit;
+}
+.btn-text:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.btn-text:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.list-empty {
+  color: var(--color-text-sub);
+}
+.list-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+.list-filters > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.list-filters label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.list-filters select {
+  width: auto;
+}
+
+.form-notice {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2);
+  background: var(--color-bg-sub);
+  font-size: 12px;
+  color: var(--color-text-sub);
+}
+
+.dialog fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dialog legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+.dialog label {
+  display: block;
+}
+
+.dialog input[type='radio'] {
+  margin-right: 4px;
+  accent-color: var(--color-primary);
+}
+
+.fc {
+  --fc-border-color: var(--color-border);
+  --fc-today-bg-color: var(--color-today-bg);
+  --fc-now-indicator-color: var(--color-now-line);
+}
+
+.fc .fc-day-sun .fc-col-header-cell-cushion,
+.fc .fc-day-sun .fc-daygrid-day-number {
+  color: var(--color-sunday);
+}
+
+/* 9-style 4.1·4.2: 툴바 버튼은 보조 버튼, 보기 전환은 세그먼트 탭 */
+.fc {
+  --fc-button-bg-color: var(--color-bg);
+  --fc-button-border-color: var(--color-border-input);
+  --fc-button-text-color: var(--color-text);
+  --fc-button-hover-bg-color: var(--color-bg-sub);
+  --fc-button-hover-border-color: var(--color-border-input);
+  --fc-button-active-bg-color: var(--color-primary);
+  --fc-button-active-border-color: var(--color-primary);
+  --fc-event-bg-color: var(--color-primary-weak);
+  --fc-event-border-color: var(--color-primary-weak);
+  --fc-event-text-color: var(--color-text);
+}
+
+.fc .fc-toolbar-chunk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.fc .fc-toolbar-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.fc .fc-button {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  color: #fff;
+}
+
+.fc .fc-col-header-cell {
+  background: var(--color-bg-sub);
+  font-size: 12px;
+}
+
+.fc .fc-daygrid-event-dot {
+  border-color: var(--color-primary);
+}
+
+/* 9-style 4.5: 일정 막대 왼쪽 3px 띠 */
+.fc .fc-daygrid-block-event,
+.fc .fc-timegrid-event {
+  border-left: 3px solid var(--color-primary);
+  font-size: 12px;
+}
+
+.item-title,
+.form-field,
+.category-list li {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767.98px) {
+  .app-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 52px;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg);
+  }
+
+  .app-nav a {
+    justify-content: center;
+    font-size: 11px;
+    border-bottom: none;
+  }
+
+  .app-main {
+    padding-bottom: calc(52px + var(--space-4));
+  }
+  .schedule-form .form-field {
+    display: block;
+    margin-bottom: var(--space-3);
+  }
+  .list-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+  .list-filters select {
+    width: 100%;
+    min-width: 0;
+  }
+  .list-filters .btn {
+    justify-self: start;
+  }
+  .schedule-item {
+    grid-template-columns: 20px auto auto 1fr auto;
+    grid-template-areas:
+      'check title title title status'
+      '. period period period period'
+      '. category repeat . delete';
+  }
+  /* WA-08 */
+  .fc .fc-event-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fc .fc-toolbar {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .schedule-form .inline-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* 세로 배치에서 flex: 1 이 높이를 줄이지 않게 */
+  .schedule-form .inline-row .input {
+    flex: none;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions > * {
+    width: 100%;
+  }
+}

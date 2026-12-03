@@ -2,10 +2,10 @@
 
 | 항목        | 내용                                                                                                                                                                                                                                                         |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 문서 버전   | v0.5                                                                                                                                                                                                                                                         |
+| 문서 버전   | v0.8                                                                                                                                                                                                                                                         |
 | 상태        | 초안                                                                                                                                                                                                                                                         |
-| 최종 수정일 | 2026-12-02                                                                                                                                                                                                                                                   |
-| 참조 문서   | [1-domain-definition.md](1-domain-definition.md) (v0.8, 이하 "도메인 정의서"), [2-PRD.md](2-PRD.md) (v0.7, 이하 "PRD"), [3-user-scenario.md](3-user-scenario.md) (v0.4, 이하 "사용자 시나리오"), [4-wireframes.md](4-wireframes.md) (v0.3, 이하 "와이어프레임") |
+| 최종 수정일 | 2026-12-03                                                                                                                                                                                                                                                   |
+| 참조 문서   | [1-domain-definition.md](1-domain-definition.md) (v0.8, 이하 "도메인 정의서"), [2-PRD.md](2-PRD.md) (v0.9, 이하 "PRD"), [3-user-scenario.md](3-user-scenario.md) (v0.5, 이하 "사용자 시나리오"), [4-wireframes.md](4-wireframes.md) (v0.3, 이하 "와이어프레임") |
 
 ### 변경 이력
 
@@ -16,6 +16,9 @@
 | v0.3 | 2026-12-02 | 토큰 유효기간 환경 변수를 초 단위 정수(`ACCESS_TOKEN_TTL_SEC`, `REFRESH_TOKEN_TTL_SEC`)로 바꾸고 JWT·쿠키·DB 만료 시각이 같은 값을 쓰도록 규칙 추가 | chkim1516154 |
 | v0.4 | 2026-12-02 | 미결·가정 사항 가정안으로 확정: PP-01~PP-15, 연관 문구 정리(PP-02·03 PRD 반영, NFR-12 트랜잭션 흐름 표현) | chkim1516154 |
 | v0.5 | 2026-12-02 | 문서 간 정합성 점검 반영: 4.3 통합 테스트 표 트랜잭션 행에 마지막 회차 "이 회차만" 삭제 시 시리즈 삭제 사례(BR-27, AD-03) 추가 | chkim1516154 |
+| v0.6 | 2026-12-03 | 토큰 전달 방식 변경: AccessToken은 로그인·갱신 응답 JSON으로 전달하고 `Authorization: Bearer` 헤더로 보낸다(프론트는 메모리에만 보관). RefreshToken만 HttpOnly 쿠키 사용. 3.3 갱신 성공 코드 200, 5.2 인증·쿠키·CORS, 2.2 401 갱신·라우트 보호(앱 시작 시 갱신으로 세션 복원), 4.3 테스트, PP-03·PP-11 문구 수정 | chkim1516154 |
+| v0.7 | 2026-12-03 | 구현 코드와 대조해 정정: 2.1 모듈 간 호출 예시, 2.3 개발 의존성, 3.3 헬스 체크 503, 4.1 시나리오 E2E·커버리지 기준, 5.2 JWT 페이로드, 5.5 로그 출력 위치·`logEvent` 규칙, 6.2 백엔드 디렉토리 구조·npm 스크립트 | chkim1516154 |
+| v0.8 | 2026-12-03 | 구현 반영: 6.3 프론트 디렉토리 구조에 `ThemeToggle`, `lib/log.ts`, `lib/theme.ts`(테마 선택값 localStorage 저장, FR-22) 추가 | chkim1516154 |
 
 > 용어, 상태 판정(도메인 정의서 4장), BR, UC, FR, SC, NFR, US, 가정·미결(A, PA, SA, WA, OI, POI)은 참조 문서를 따른다. 이 문서는 ID로만 참조하고 규칙 내용을 반복하지 않는다. API 상세 명세와 DB DDL은 후속 설계 문서에서 정의한다(PRD 7장). 이 문서의 "해야 한다/하지 않는다"는 코드 리뷰와 DoD(4.5)에서 확인한다.
 
@@ -51,7 +54,7 @@ routes(+핸들러) → services → repositories(SQL) → db(pool)
 | db           | `pg.Pool` 생성, 타입 파서, `withTransaction` 헬퍼                                     | 도메인 지식                                         |
 
 - 의존은 위 화살표 방향만 허용한다. 역방향(repository → service 등)과 계층 건너뛰기(routes → repository)는 금지한다.
-- 모듈 간 호출은 service에서만 한다(예: schedules service → recurrence의 회차 생성 함수, users service → categories repository). 순환 의존이 생기면 호출하는 쪽 service로 로직을 옮긴다.
+- 모듈 간 호출은 service에서만 한다(예: schedules service → recurrence의 회차 생성 함수, auth service → users·categories repository). 순환 의존이 생기면 호출하는 쪽 service로 로직을 옮긴다.
 - 별도 controller 파일은 두지 않는다. 핸들러는 routes 파일 안에 둔다(P-02).
 
 | 항목              | 규칙                                                                                                                                                                       | 근거           |
@@ -81,17 +84,18 @@ pages → features/<도메인>/components → features/<도메인>/hooks(TanStac
 | 항목                    | 규칙                                                                                                                                                                                       | 근거            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
 | 서버 상태               | 일정·카테고리·내 정보는 TanStack Query 캐시에만 둔다. Zustand에 복사하지 않는다.                                                                                                            | NFR-04, PRD 7장 |
-| 클라이언트 상태         | Zustand는 `authStore`(로그인 사용자 `id`·`name`, 인증 여부)와 `uiStore`(목록 필터, 캘린더 뷰·기준일)만 둔다.                                                                               | PRD 7장         |
+| 클라이언트 상태         | Zustand는 `authStore`(AccessToken, 로그인 사용자 `id`·`name`, 인증 여부)와 `uiStore`(목록 필터, 캘린더 뷰·기준일)만 둔다.                                                                               | PRD 7장         |
 | 쿼리 키                 | 도메인 이름으로 시작한다: `['schedules', ...]`, `['categories']`, `['me']`. 일정 변경 후 `['schedules']`, 카테고리 추가 후 `['categories']`만 무효화한다. 로그아웃·탈퇴 시 `queryClient.clear()`. | NFR-04, WA-11   |
 | now 전달                | 목록 조회 queryFn 실행 시점에 `lib/dates.ts`의 함수로 로컬 now를 만들어 보낸다. now를 쿼리 키에 넣지 않는다.                                                                               | NFR-13, BR-19   |
 | 캘린더 조회             | 화면에 보이는 기간(`from`, `to`)만 요청한다. 기간을 쿼리 키에 넣는다.                                                                                                                      | NFR-03          |
-| 401 갱신 인터셉터       | `api/client.ts` 한 곳에만 둔다. 401이면 갱신 요청을 1회 보내고(동시 401은 진행 중인 갱신 Promise 하나를 공유) 원래 요청을 1회 재시도한다. 갱신 실패 시 `authStore`를 비우고 캐시를 지운 뒤 SC-01로 이동한다. 로그인·갱신 요청 자체의 401에는 갱신을 시도하지 않는다. | NFR-18, FR-21, US-18, WA-10 |
-| 라우트 보호             | 라우터의 `RequireAuth`/`GuestOnly` 래퍼 한 곳에서 처리한다. 앱 시작 시 `GET /api/users/me`로 로그인 여부를 확인한다(HttpOnly 쿠키라 JS로 읽을 수 없음).                                    | FR-04, US-03, WA-10 |
+| AccessToken 보관·첨부   | AccessToken은 `authStore`(메모리)에만 둔다. `localStorage`·`sessionStorage`·쿠키에 저장하지 않는다. `api/client.ts` 한 곳에서 보호 API 요청마다 `Authorization: Bearer <accessToken>` 헤더를 붙인다. 로그인·갱신 응답 JSON의 `accessToken`을 `authStore`에 저장한다. | NFR-08, FR-02 |
+| 401 갱신 인터셉터       | `api/client.ts` 한 곳에만 둔다. 401이면 갱신 요청을 1회 보내고(동시 401은 진행 중인 갱신 Promise 하나를 공유) 응답의 새 `accessToken`을 `authStore`에 저장한 뒤 원래 요청을 1회 재시도한다. 갱신 실패 시 `authStore`를 비우고 캐시를 지운 뒤 SC-01로 이동한다. 로그인·갱신 요청 자체의 401에는 갱신을 시도하지 않는다. 모든 요청은 `credentials: 'include'`로 보낸다(RefreshToken 쿠키의 설정·전송·삭제가 교차 출처에서 동작하도록). | NFR-18, FR-21, US-18, WA-10 |
+| 라우트 보호             | 라우터의 `RequireAuth`/`GuestOnly` 래퍼 한 곳에서 처리한다. 앱 시작(새로고침) 시 메모리의 AccessToken이 없으므로 먼저 `POST /api/auth/token/refresh`(RefreshToken 쿠키)로 AccessToken을 복원한 뒤 `GET /api/users/me`로 로그인 여부를 확인한다. 갱신이 401이면 비로그인 상태로 본다(RefreshToken 쿠키는 HttpOnly라 JS로 읽을 수 없음).                                    | FR-04, US-03, WA-10 |
 
 ### 2.3 외부 패키지 추가 기준
 
 - PRD 7장 스택 외 패키지는 다음을 모두 만족할 때만 추가한다: (1) 직접 구현이 50줄을 넘거나 보안·정확성 위험이 있다, (2) 유지보수 중인 패키지다, (3) 추가 사유를 커밋 메시지에 쓴다.
-- 허용 목록(추가 승인 불필요): 백엔드 `express`, `pg`, `jsonwebtoken`, `bcrypt`, `cookie-parser`, `cors`, `date-fns`. 프론트 PRD 7장 항목 + `@fullcalendar/*`. 개발용 `eslint`, `prettier`, `supertest`, `vitest`, `@testing-library/*`.
+- 허용 목록(추가 승인 불필요): 백엔드 `express`, `pg`, `jsonwebtoken`, `bcrypt`, `cookie-parser`, `cors`, `date-fns`. 프론트 PRD 7장 항목 + `@fullcalendar/*`. 개발용 `eslint`, `prettier`, `supertest`, `vitest`, `@testing-library/*`, `swagger-ui-express`, `yaml`(5.6 API 문서).
 - 금지: ORM·쿼리 빌더(Prisma, Sequelize, TypeORM, Knex 등), 백엔드 TypeScript 도구, 상태 관리 라이브러리 추가(Redux 등), UI 키트 전체 도입, 검증 스키마 라이브러리(PP-07).
 - `dotenv`는 쓰지 않는다. Node.js `--env-file` 옵션으로 `.env`를 읽는다.
 
@@ -131,13 +135,15 @@ pages → features/<도메인>/components → features/<도메인>/hooks(TanStac
 | 기능                      | 메서드·경로                              | 성공 | 관련                  |
 | ------------------------- | ---------------------------------------- | ---- | --------------------- |
 | 회원가입                  | `POST /api/auth/signup`                  | 201  | FR-01, SA-01          |
-| 로그인                    | `POST /api/auth/login`                   | 200  | FR-02                 |
-| 토큰 갱신                 | `POST /api/auth/token/refresh`           | 204  | FR-21, NFR-18, PP-03  |
+| 로그인(본문 `accessToken`, `user`) | `POST /api/auth/login`          | 200  | FR-02                 |
+| 토큰 갱신(본문 `accessToken`) | `POST /api/auth/token/refresh`       | 200  | FR-21, NFR-18, PP-03  |
 | 로그아웃                  | `DELETE /api/auth/token`                 | 204  | FR-03, NFR-18, PP-03  |
 | 내 정보 조회·이름 수정    | `GET` / `PATCH /api/users/me`            | 200  | FR-05                 |
 | 비밀번호 변경             | `PUT /api/users/me/password`             | 204  | FR-05, BR-04          |
 | 회원 탈퇴                 | `DELETE /api/users/me` (본문 `password`) | 204  | FR-20, WA-07, PP-11   |
 | 카테고리 조회·추가        | `GET` / `POST /api/categories`           | 200/201 | FR-06              |
+| 카테고리 이름 변경(P1)    | `PATCH /api/categories/:id` (본문 `name`) | 200  | FR-07, BR-11, BR-12, PL-06 |
+| 카테고리 삭제(P1)         | `DELETE /api/categories/:id`             | 204  | FR-07, BR-11, BR-13, NFR-12, PL-06 |
 | 일정 목록·기간 조회       | `GET /api/schedules?now=&from=&to=&categoryId=&status=` | 200 | FR-12, FR-13, NFR-03, NFR-13 |
 | 일정 단건 조회            | `GET /api/schedules/:id`                 | 200  | FR-09                 |
 | 일정 등록(반복 포함)      | `POST /api/schedules` (선택 `recurrence: { frequency, untilDate }`) | 201 | FR-08, FR-17, FR-18 |
@@ -145,12 +151,12 @@ pages → features/<도메인>/components → features/<도메인>/hooks(TanStac
 | 완료 처리·해제            | `PATCH /api/schedules/:id/completion`    | 200  | FR-11                 |
 | 일정(이 회차만) 삭제      | `DELETE /api/schedules/:id`              | 204  | FR-10, BR-27          |
 | 시리즈 전체 삭제          | `DELETE /api/series/:id`                 | 204  | FR-19, BR-27          |
-| 헬스 체크                 | `GET /api/health`                        | 200  | 5.6                   |
+| 헬스 체크                 | `GET /api/health`                        | 200/503 | 5.6                |
 
 | 상태코드 | 사용                                                                                                   | 근거                 |
 | -------- | ------------------------------------------------------------------------------------------------------ | -------------------- |
 | 400      | 입력 검증 실패, 현재 비밀번호 불일치(비밀번호 변경·탈퇴), 회차 수 초과                                 | NFR-09, BR-04, BR-25, PP-05 |
-| 401      | AccessToken 없음·무효·만료·탈퇴 사용자, RefreshToken 무효·만료·폐기, 로그인 실패(같은 메시지)          | NFR-07, NFR-08, NFR-18 |
+| 401      | `Authorization: Bearer` 헤더 없음·형식 오류·AccessToken 무효·만료·탈퇴 사용자(모두 같은 401), RefreshToken 무효·만료·폐기, 로그인 실패(같은 메시지)          | NFR-07, NFR-08, NFR-18 |
 | 404      | 없는 리소스와 타인 리소스(구분하지 않음), 타인 카테고리 지정                                           | NFR-07, US-17, SA-07(PP-06) |
 | 409      | 이메일 중복, 같은 사용자 카테고리 이름 중복                                                            | BR-02, BR-12         |
 | 500      | 그 밖의 서버 오류. 내부 메시지·스택을 응답에 넣지 않는다                                               | NFR-16               |
@@ -196,11 +202,11 @@ pages → features/<도메인>/components → features/<도메인>/hooks(TanStac
 | ------------- | -------------------------------------------------------- | ------------------------------------------------------------- | --------- |
 | 단위          | 순수 함수(상태 판정, 회차 생성, 입력 검증), 갱신 인터셉터 | 백엔드 `node:test`(또는 Vitest/Jest), 프론트 Vitest           | 해당 기능 구현과 같은 마일스톤 |
 | API 통합      | Express 앱 + 실제 PostgreSQL 테스트 DB                   | `node:test` + `supertest`                                      | M1~M3     |
-| 시나리오(수동) | US-01~18 기본·예외 흐름                                  | 브라우저 수동 확인(E2E 자동화는 하지 않음)                     | 각 마일스톤 완료 시 |
+| 시나리오      | US-01~18 기본·예외 흐름                                  | 브라우저 수동 확인(UI), API는 `backend/test/scenario.e2e.js`(실행 중 서버 대상, `npm test` 미포함) | 각 마일스톤 완료 시 |
 | 부하          | KPI-01~04                                                | k6                                                             | M4        |
 
 - 통합 테스트는 DB를 모의하지 않는다. 별도 테스트 DB(`DATABASE_URL`을 테스트용으로 지정)에 마이그레이션을 적용하고 테스트마다 데이터를 비운다(PP-09).
-- 컴포넌트 렌더링 테스트는 필수가 아니다. 전체 커버리지 수치 기준은 두지 않고, 아래 필수 대상은 모든 분기를 통과해야 한다.
+- 컴포넌트 렌더링 테스트는 필수가 아니다. 백엔드는 `npm run test:coverage`로 `src/**`·`scripts/**`의 라인·분기·함수 커버리지 90% 이상을 확인하고(프론트는 수치 기준을 두지 않는다), 아래 필수 대상은 모든 분기를 통과해야 한다. 테스트는 `--test-concurrency=1`로 실행한다(DB 공유).
 - 테스트 이름에 docs ID를 넣는다: `test('US-14 경계: 2026-12-06 00:00 S1 지연', ...)`.
 
 ### 4.2 필수 단위 테스트
@@ -217,11 +223,11 @@ pages → features/<도메인>/components → features/<도메인>/hooks(TanStac
 | 대상                 | 확인 내용                                                                                          | 근거                    |
 | -------------------- | -------------------------------------------------------------------------------------------------- | ----------------------- |
 | 소유자 검증          | US-17 1~5단계 전부 404, E1 타인 카테고리 지정 거부, 목록·기간 조회에 타인 데이터 없음                | US-17, NFR-07, BR-18    |
-| 인증·토큰            | 쿠키 없음·변조·만료 401, 갱신 성공 시 새 AccessToken만 발급, 로그아웃 후 갱신 401, 탈퇴 사용자 401   | US-03, 04, 16, 18, NFR-07, NFR-18 |
+| 인증·토큰            | Authorization 헤더 없음·형식 오류·변조·만료 401, 로그인 응답 JSON에 `accessToken`과 `refreshToken` 쿠키만 설정(AccessToken 쿠키 없음), 갱신 성공 200 + 새 `accessToken`(RefreshToken 쿠키 재설정 없음), 로그아웃 후 갱신 401, 탈퇴 사용자 401   | US-03, 04, 16, 18, NFR-07, NFR-18 |
 | 트랜잭션             | 가입 시 기본 카테고리 생성, 반복 등록 거부 시 시리즈·회차 미생성, 시리즈 전체 삭제, 마지막 회차 '이 회차만' 삭제 시 시리즈도 삭제(BR-27, AD-03), 탈퇴 CASCADE | NFR-12, BR-27, AD-03, US-01, 09, 13, 16 |
 | 중복                 | 이메일(대소문자 무시) 409, 카테고리 이름 409                                                       | BR-02, BR-12, PA-06     |
-| 응답 비노출          | 내 정보·로그인 응답에 비밀번호·해시·토큰 값 없음                                                    | BR-04, NFR-05, NFR-16   |
-| CORS                 | 허용 출처의 preflight(`OPTIONS`)에 `Access-Control-Allow-Origin`=해당 출처·`Allow-Credentials: true`, 허용 안 된 출처에는 CORS 헤더 없음 | PP-04                   |
+| 응답 비노출          | 내 정보 응답에 비밀번호·해시·토큰 값 없음, 로그인 응답에 비밀번호·해시·RefreshToken 값 없음(AccessToken만 본문에 포함) | BR-04, NFR-05, NFR-16   |
+| CORS                 | 허용 출처의 preflight(`OPTIONS`)에 `Access-Control-Allow-Origin`=해당 출처·`Allow-Credentials: true`, `Access-Control-Allow-Headers`에 `Authorization` 포함, 허용 안 된 출처에는 CORS 헤더 없음 | PP-04                   |
 
 - 토큰 만료 테스트는 `ACCESS_TOKEN_TTL_SEC`·`REFRESH_TOKEN_TTL_SEC` 환경 변수를 짧게(예: 2, 5) 지정해 실행한다(US-18 사전 조건). 시계를 조작하지 않는다.
 
@@ -265,30 +271,31 @@ pages → features/<도메인>/components → features/<도메인>/hooks(TanStac
 | `ACCESS_TOKEN_TTL_SEC` | AccessToken 유효기간(초, 양의 정수)               | `3600` (1시간, NFR-08)      |      |
 | `REFRESH_TOKEN_TTL_SEC` | RefreshToken 유효기간(초, 양의 정수)            | `86400` (1일, NFR-08)       |      |
 | `BCRYPT_COST`         | bcrypt cost                                        | `10`                        |      |
-| `COOKIE_SECURE`       | 쿠키 Secure 속성(로컬 HTTP 개발만 `false`)         | `true`                      |      |
+| `COOKIE_SECURE`       | RefreshToken 쿠키 Secure 속성(로컬 HTTP 개발만 `false`)         | `true`                      |      |
 | `CORS_ORIGIN`         | 허용할 프론트 출처(스킴+호스트+포트, 끝 `/` 없음, 쉼표로 여러 개)(PP-04) | `http://localhost:5173`     | ●    |
 | `VITE_API_BASE_URL`   | 프론트가 호출할 API 기준 주소(`frontend/.env`, `/api`까지 포함)(PP-04) | `http://localhost:3000/api` | ●    |
 
 - `backend/src/config.js` 한 곳에서만 `process.env`를 읽는다. 필수 값이 없거나 두 서명 키가 같거나 TTL이 양의 정수가 아니거나 `ACCESS_TOKEN_TTL_SEC` ≥ `REFRESH_TOKEN_TTL_SEC`이거나 `CORS_ORIGIN`에 `*`가 있으면 서버 시작을 실패시킨다.
 - 프론트는 `api/client.ts` 한 곳에서만 `import.meta.env.VITE_API_BASE_URL`을 읽어 모든 요청 앞에 붙인다. 값이 없으면 앱 시작 시 오류를 던진다. Vite 환경 변수는 빌드 시점에 번들에 박히므로 API 주소가 바뀌면 프론트를 다시 빌드한다. `VITE_` 변수에는 비밀 값을 넣지 않는다(브라우저에 그대로 노출됨).
 - 서명 키는 32바이트 이상 무작위 값으로 만든다.
-- 토큰 유효기간은 `config.js`의 두 TTL 값으로만 정한다. 코드에 `3600`, `'1h'` 같은 상수를 쓰지 않는다. 같은 값으로 JWT `expiresIn`(초), 쿠키 `maxAge`(초×1000), `refresh_tokens.expires_at`(`now() + TTL초`)을 모두 계산해 셋이 어긋나지 않게 한다. 값을 바꿀 때 코드 수정은 필요 없고 서버 재시작만 하면 된다. 운영 기본값은 NFR-08(1시간/1일)을 따르며, 다르게 운영하려면 PRD NFR-08·BR-29도 함께 고친다.
+- 토큰 유효기간은 `config.js`의 두 TTL 값으로만 정한다. 코드에 `3600`, `'1h'` 같은 상수를 쓰지 않는다. 같은 값으로 JWT `expiresIn`(초), RefreshToken 쿠키 `maxAge`(초×1000), `refresh_tokens.expires_at`(`now() + TTL초`)을 모두 계산해 셋이 어긋나지 않게 한다(`ACCESS_TOKEN_TTL_SEC`은 AccessToken JWT `expiresIn`에만 쓴다). 값을 바꿀 때 코드 수정은 필요 없고 서버 재시작만 하면 된다. 운영 기본값은 NFR-08(1시간/1일)을 따르며, 다르게 운영하려면 PRD NFR-08·BR-29도 함께 고친다.
 - `.env`, `.env.*`(`.env.example` 제외)는 `.gitignore`에 넣고 커밋하지 않는다. 각 패키지에 `.env.example`을 제공한다(NFR-16).
 
 ### 5.2 인증·쿠키·CORS
 
 | 항목            | 규칙                                                                                                                                         | 근거             |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| 쿠키 속성       | 두 토큰 모두 `HttpOnly`, `Secure`(COOKIE_SECURE), `SameSite=Lax`, `Max-Age`는 각 `*_TTL_SEC`과 같게                                                    | NFR-08           |
-| 쿠키 경로       | AccessToken `Path=/api`, RefreshToken `Path=/api/auth/token`(갱신·로그아웃만 수신)                                                            | NFR-08, PP-03    |
-| 페이로드        | `sub`(사용자 ID)와 `exp`만 넣는다                                                                                                             | NFR-08           |
+| AccessToken 전달 | 로그인·갱신 응답 JSON의 `accessToken`으로만 내려주고 쿠키로 설정하지 않는다. 보호 API는 `Authorization: Bearer <accessToken>` 헤더로만 인증한다. 헤더 없음·형식 오류·무효·만료·탈퇴 사용자는 모두 같은 401 `UNAUTHORIZED`다 | NFR-07, NFR-08 |
+| 쿠키 속성       | 쿠키는 RefreshToken 하나만 쓴다. `HttpOnly`, `Secure`(COOKIE_SECURE), `SameSite=Lax`, `Max-Age`는 `REFRESH_TOKEN_TTL_SEC`과 같게                       | NFR-08           |
+| 쿠키 경로       | RefreshToken `Path=/api/auth/token`(갱신·로그아웃만 수신)                                                                                     | NFR-08, PP-03    |
+| 페이로드        | 직접 넣는 클레임은 `sub`(사용자 ID)뿐이다(`exp`·`iat`는 `jsonwebtoken`이 추가). 서명 알고리즘은 HS256 고정                                     | NFR-08           |
 | RefreshToken 저장 | 토큰 원문의 SHA-256 해시만 `refresh_tokens`에 저장한다. 원문은 저장·로그하지 않는다(PP-08)                                                   | NFR-18, PA-08    |
-| 갱신            | RefreshToken 서명·만료 + DB 존재 확인 후 AccessToken만 재발급한다                                                                             | NFR-18, PA-03    |
-| 로그아웃        | AccessToken 없이도 동작한다. RefreshToken 행 삭제 + 두 쿠키 삭제, 항상 204                                                                    | NFR-18, US-04    |
+| 갱신            | RefreshToken(쿠키) 서명·만료 + DB 존재 확인 후 AccessToken만 재발급해 200 JSON `{ accessToken }`으로 응답한다. RefreshToken 쿠키는 다시 설정하지 않는다. 실패는 401 | NFR-18, PA-03    |
+| 로그아웃        | AccessToken 없이도 동작한다. RefreshToken 행 삭제 + RefreshToken 쿠키 삭제, 항상 204                                                          | NFR-18, US-04    |
 | 비밀번호        | `bcrypt`로 해시, `BCRYPT_COST` ≥ 10. 이메일은 소문자로 정규화 후 저장·비교                                                                    | NFR-05, PA-06    |
-| CORS            | 프론트·백엔드를 다른 출처로 배포하므로 항상 켠다. `app.js`에서 라우터보다 먼저 `cors({ origin: CORS_ORIGIN 목록, credentials: true, methods: GET·POST·PUT·PATCH·DELETE })`를 건다. 목록에 없는 출처는 CORS 헤더를 붙이지 않는다(`*`·요청 Origin 그대로 반사 금지). 프론트 `client.ts`는 모든 요청에 `credentials: 'include'`를 쓴다 | NFR-08, PP-04    |
-| 배포 도메인     | 프론트와 API는 같은 사이트(같은 등록 도메인의 하위 도메인, 예: `app.example.com`·`api.example.com`)에 둔다. 그래야 `SameSite=Lax` 쿠키가 전송된다. 개발의 `localhost:5173`→`localhost:3000`도 같은 사이트다. 서로 다른 도메인(예: 각기 다른 호스팅 기본 도메인)에 두면 `SameSite=None`이 필요하고 브라우저의 서드파티 쿠키 차단으로 로그인이 깨질 수 있어 허용하지 않는다 | NFR-08, PP-04, POI-01 |
-| 쿠키 도메인     | 쿠키에 `Domain`을 지정하지 않는다(API 호스트 전용 쿠키). 프론트 JS는 쿠키를 읽지 않으므로 충분하다 | NFR-08           |
+| CORS            | 프론트·백엔드를 다른 출처로 배포하므로 항상 켠다. `app.js`에서 라우터보다 먼저 `cors({ origin: CORS_ORIGIN 목록, credentials: true, methods: GET·POST·PUT·PATCH·DELETE })`를 건다. 요청 헤더 `Authorization`·`Content-Type`을 허용해야 한다. 목록에 없는 출처는 CORS 헤더를 붙이지 않는다(`*`·요청 Origin 그대로 반사 금지). 프론트 `client.ts`는 모든 요청에 `credentials: 'include'`를 쓴다(로그인의 RT 설정, 갱신·로그아웃의 RT 전송, 로그아웃·탈퇴의 RT 삭제) | NFR-08, PP-04    |
+| 배포 도메인     | 프론트와 API는 같은 사이트(같은 등록 도메인의 하위 도메인, 예: `app.example.com`·`api.example.com`)에 둔다. 그래야 `SameSite=Lax` RefreshToken 쿠키가 전송된다. 개발의 `localhost:5173`→`localhost:3000`도 같은 사이트다. 서로 다른 도메인(예: 각기 다른 호스팅 기본 도메인)에 두면 `SameSite=None`이 필요하고 브라우저의 서드파티 쿠키 차단으로 로그인이 깨질 수 있어 허용하지 않는다 | NFR-08, PP-04, POI-01 |
+| 쿠키 도메인     | RefreshToken 쿠키에 `Domain`을 지정하지 않는다(API 호스트 전용 쿠키). 프론트 JS는 쿠키를 읽지 않으므로 충분하다 | NFR-08           |
 | 요청 크기       | `express.json({ limit: '100kb' })`                                                                                                           | NFR-09           |
 
 ### 5.3 커넥션 풀
@@ -310,11 +317,13 @@ pages → features/<도메인>/components → features/<도메인>/hooks(TanStac
 
 - 요청 하나당 한 줄 JSON 로그: `method`, `path`(쿼리 문자열 제외), `status`, `durationMs`. 5xx는 오류 스택을 추가한다(NFR-16).
 - 요청 본문, 쿠키, `Authorization`·`Cookie` 헤더, SQL 파라미터 값을 로그에 남기지 않는다(NFR-05, NFR-16).
-- `console` 출력은 `middleware/requestLogger.js`와 `errorHandler.js`, `server.js`에서만 한다. 로깅 라이브러리는 도입하지 않는다.
+- 주요 지점 이벤트는 `lib/log.js`의 `logEvent(level, msg, fields)`로 한 줄 JSON을 남긴다. `fields`에는 `userId`·`scheduleId`·`categoryId`·`seriesId`·`reason`만 넣고, 트랜잭션 안의 이벤트는 COMMIT 뒤에 남긴다. 비밀번호·해시·토큰·쿠키·이메일·본문·제목·설명은 넣지 않는다(P-09).
+- `console` 출력은 `lib/log.js`, `middleware/requestLogger.js`, `server.js`, `db/pool.js`(풀 오류)에서만 한다. 로깅 라이브러리는 도입하지 않는다.
 
 ### 5.6 헬스 체크·정리 작업
 
-- `GET /api/health`는 `SELECT 1` 성공 시 200, 실패 시 503을 반환한다. 인증하지 않는다.
+- `GET /api/health`는 의존성별 점검 결과를 `{ status: 'ok'|'error', checks: { db: 'ok'|'error' } }`로 반환한다. 모두 `ok`면 200, 하나라도 `error`면 503이다(공통 오류 형식 예외). 인증하지 않는다. 점검 항목은 현재 DB(`SELECT 1`)뿐이며, 외부 API를 연동하면 `checks`에 항목을 추가한다. 오류 상세는 응답에 넣지 않고 `health_check_failed` 이벤트 로그(`reason`에 오류 코드)로만 남긴다(NFR-16).
+- API 문서: `NODE_ENV=development`일 때만 `/api/docs`에서 Swagger UI로 `backend/swagger.yaml`을 제공한다(`src/docs.js`, 동적 import). `swagger-ui-express`·`yaml`은 devDependencies이며 운영·테스트에서는 경로가 없어 404다.
 - 만료 RefreshToken 정리: `server.js`에서 시작 시와 1시간마다 `DELETE FROM refresh_tokens WHERE expires_at < now()`를 실행한다(`setInterval(...).unref()`). 별도 스케줄러·크론을 두지 않는다(NFR-18).
 
 ## 6. 디렉토리 구조
@@ -338,35 +347,40 @@ mycalendar1/
 
 ```
 backend/
-├── package.json            # "type": "module", scripts: dev, start, migrate, test, lint
+├── package.json            # "type": "module", scripts: dev, start, migrate, migrate:test, test, test:coverage, lint
 ├── .env.example
+├── .prettierrc, eslint.config.js
+├── swagger.yaml            # API 명세(OpenAPI 3.0.3)
 ├── db/
 │   └── migrations/         # 001_init.sql ... 번호 붙은 SQL
 ├── scripts/
 │   └── migrate.js          # 마이그레이션 적용기
 ├── src/
 │   ├── server.js           # listen, 정리 작업 타이머, 종료 처리
-│   ├── app.js              # express 앱 조립(cors → json → cookie-parser → 라우터). 테스트가 import
+│   ├── app.js              # express 앱 조립(requestLogger → cors → json → cookie-parser → health → docs(개발) → 라우터 → 404 → errorHandler). 테스트가 import
 │   ├── config.js           # 환경 변수 읽기·검증(유일한 process.env 접근 지점)
+│   ├── docs.js             # 개발 모드 전용 Swagger UI(/api/docs)
 │   ├── db/
 │   │   └── pool.js         # pg.Pool, DATE 타입 파서, withTransaction
 │   ├── middleware/
-│   │   ├── auth.js         # requireAuth: AccessToken 검증 + 사용자 존재 확인 → req.userId
+│   │   ├── auth.js         # requireAuth: Authorization Bearer AccessToken 검증 + 사용자 존재 확인 → req.userId
 │   │   ├── errorHandler.js # AppError/DB 오류 → 3.4 형식 응답
 │   │   └── requestLogger.js
 │   ├── lib/
-│   │   ├── errors.js       # AppError
+│   │   ├── errors.js       # AppError, validationError·unauthorizedError·notFoundError
+│   │   ├── log.js          # logEvent(level, msg, fields)
 │   │   └── validate.js     # 공통 형식 검사(YYYY-MM-DD, HH:mm, now, 문자열 길이)
 │   └── modules/
-│       ├── auth/           # auth.routes.js, auth.service.js, refreshTokens.repository.js, tokens.js
-│       ├── users/          # users.routes.js, users.service.js, users.repository.js
-│       ├── categories/     # categories.routes.js, categories.service.js, categories.repository.js
+│       ├── auth/           # auth.routes.js, auth.service.js, auth.validate.js, refreshTokens.repository.js, tokens.js
+│       ├── users/          # users.routes.js, users.service.js, users.repository.js, users.validate.js
+│       ├── categories/     # categories.routes.js, categories.service.js, categories.repository.js, categories.validate.js
 │       ├── schedules/      # schedules.routes.js, schedules.service.js, schedules.repository.js, schedules.validate.js, status.js
 │       └── recurrence/     # series.routes.js, series.service.js, series.repository.js, occurrences.js
 └── test/
-    ├── unit/               # status, occurrences, 입력 검증
+    ├── unit/               # status, occurrences, 입력 검증, tokens, config, errorHandler, log, migrations
     ├── integration/        # supertest + 테스트 DB
-    └── helpers.js          # DB 비우기, 로그인 쿠키 얻기, 시드(사용자 시나리오 1.4)
+    ├── helpers.js          # DB 비우기, 로그인 후 AccessToken(응답 JSON)·RefreshToken(쿠키) 얻기, 시드(사용자 시나리오 1.4)
+    └── scenario.e2e.js     # US-01~18 API 시나리오(실행 중 서버 대상, npm test 미포함)
 ```
 
 ### 6.3 프론트엔드
@@ -392,12 +406,14 @@ frontend/
     │   ├── schedules/      # ScheduleFilters, ScheduleItem, ScheduleForm, DeleteDialogs, hooks.ts
     │   └── calendar/       # ScheduleCalendar(FullCalendar 래핑), hooks.ts(기간 조회)
     ├── pages/              # 화면 1개당 파일 1개(6.4 표)
-    ├── components/         # 공통 UI: AppLayout(내비게이션), ConfirmDialog, FieldError
+    ├── components/         # 공통 UI: AppLayout(내비게이션), ConfirmDialog, FieldError, ThemeToggle(테마 전환)
     ├── stores/
     │   ├── authStore.ts
     │   └── uiStore.ts
     ├── lib/
-    │   └── dates.ts        # 로컬 now 문자열, 표시 포맷(date-fns)
+    │   ├── dates.ts        # 로컬 now 문자열, 표시 포맷(date-fns)
+    │   ├── log.ts          # logEvent: 개발 모드(import.meta.env.DEV)에서만 console 출력
+    │   └── theme.ts        # 테마 결정·적용(<html data-theme>), 선택값 localStorage 저장(FR-22, 토큰 아님)
     └── styles/             # 전역 CSS, 반응형 구간 변수(NFR-14)
 ```
 
@@ -423,7 +439,7 @@ frontend/
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ---- |
 | PP-01 | 상태 판정은 백엔드 JS(`status.js`)에서만 한다. 목록 조회는 SQL로 사용자·카테고리·기간을 거른 뒤 JS에서 상태를 계산·필터한다(PA-05로 사용자당 수천 건 이하 가정). 응답의 각 일정에 `status`를 넣는다. `status` 필터를 보내면서 `now`가 없으면 400. | 4장, NFR-03, NFR-13, PA-05 | 확정 |
 | PP-02 | 반복 회차 날짜 계산은 백엔드(`occurrences.js`)에서만 한다. 서버 검증(BR-25)과 중복을 피하려 프론트는 회차를 계산하지 않으며, PRD 7장 date-fns 역할에서도 회차 계산을 제거했다(PRD v0.6). 백엔드도 date-fns를 쓸 수 있다. | PRD 7장, BR-23~25, NFR-09  | 확정 |
-| PP-03 | 로그아웃이 폐기할 RefreshToken을 받아야 하므로 RefreshToken 쿠키 경로를 `/api/auth/token`으로 두고 갱신(`POST /api/auth/token/refresh`)과 로그아웃(`DELETE /api/auth/token`)을 그 아래에 둔다. PRD NFR-08도 "토큰 엔드포인트로만"으로 수정했다(PRD v0.6). | NFR-08, NFR-18, FR-03      | 확정 |
+| PP-03 | 로그아웃이 폐기할 RefreshToken을 받아야 하므로 RefreshToken 쿠키 경로를 `/api/auth/token`으로 두고 갱신(`POST /api/auth/token/refresh`)과 로그아웃(`DELETE /api/auth/token`)을 그 아래에 둔다. PRD NFR-08도 "토큰 엔드포인트로만"으로 수정했다(PRD v0.6). 이후 AccessToken은 쿠키가 아닌 응답 JSON·`Authorization` 헤더로 전달하도록 바꿔(v0.6) 쿠키는 RefreshToken 하나만 남았다. | NFR-08, NFR-18, FR-03      | 확정 |
 | PP-04 | 프론트와 백엔드는 분리 배포한다(정적 호스팅 + API 서버). 프론트는 `VITE_API_BASE_URL`로 API를 직접 호출하고, 백엔드는 `CORS_ORIGIN`에 지정한 출처만 자격 증명 포함으로 허용한다. Vite 프록시·리버스 프록시는 쓰지 않는다. 쿠키 `SameSite=Lax`를 유지하려면 두 도메인이 같은 사이트여야 한다(5.2). | NFR-08, POI-01 | 확정 |
 | PP-05 | 비밀번호 변경·탈퇴의 현재 비밀번호 불일치는 400 `INVALID_PASSWORD`로 응답한다(401이면 갱신 인터셉터가 동작함). 로그인 실패는 401이며 인터셉터 대상에서 제외한다.                                                 | BR-04, BR-28, NFR-18       | 확정 |
 | PP-06 | SA-07은 권장안대로 타인(또는 없는) 카테고리 지정을 404 `NOT_FOUND`로 응답한다.                                                                                                                                  | SA-07, BR-18, NFR-07       | 확정 |
@@ -431,7 +447,7 @@ frontend/
 | PP-08 | RefreshToken 해시는 bcrypt가 아닌 SHA-256을 쓴다(무작위 고엔트로피 토큰이고, 갱신마다 조회해야 하므로). 정리 작업은 앱 내부 1시간 타이머로 한다.                                                                | NFR-18, PA-08              | 확정 |
 | PP-09 | API 통합 테스트는 모의 DB 없이 실제 PostgreSQL 17 테스트 DB를 쓴다. 개발자 PC에 테스트 DB가 준비되어 있다고 가정한다.                                                                                            | NFR-06, NFR-10             | 확정 |
 | PP-10 | 기본 키는 `integer GENERATED ALWAYS AS IDENTITY`로 한다(pg가 `bigint`를 문자열로 반환하는 문제 회피, 사용자 규모상 충분).                                                    | NFR-07, PRD 7장            | 확정 |
-| PP-11 | 회원 탈퇴는 `DELETE /api/users/me`에 본문 `{ password }`를 담아 보내며, WA-07 확정대로 최종 확인 시점에 한 번 검증한다. 성공 시 서버가 두 쿠키를 지운다.                                                         | FR-20, BR-28, WA-07        | 확정 |
+| PP-11 | 회원 탈퇴는 `DELETE /api/users/me`에 본문 `{ password }`를 담아 보내며, WA-07 확정대로 최종 확인 시점에 한 번 검증한다. 성공 시 서버가 RefreshToken 쿠키를 지운다.                                                         | FR-20, BR-28, WA-07        | 확정 |
 | PP-12 | 백엔드는 Node.js LTS + ESM + Express 5를 쓴다(async 핸들러 오류가 오류 미들웨어로 자동 전달). Express 4를 써야 하면 routes에서 async 오류를 `next`로 넘기는 래퍼 하나만 둔다.                                    | PRD 7장                    | 확정 |
 | PP-13 | 일정 응답에는 반복 회차 표시용 `seriesId`와 시리즈 `frequency`를 함께 담는다(시리즈 JOIN). 반복 회차 표시 형식은 WA-05를 따른다.                                                                               | WA-05, FR-19               | 확정 |
 | PP-14 | 백엔드가 JS라 프론트·백엔드 타입을 공유하지 않는다. 프론트 `api/types.ts`가 API 명세를 손으로 반영한 유일한 타입 정의다. API 변경 시 같은 커밋에서 함께 고친다.                                                  | PRD 7장 제약               | 확정 |

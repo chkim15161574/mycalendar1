@@ -2,10 +2,10 @@
 
 | 항목        | 내용                                                                                                                                                                                                                                                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 문서 버전   | v0.3                                                                                                                                                                                                                                                                                                                                       |
+| 문서 버전   | v0.5                                                                                                                                                                                                                                                                                                                                       |
 | 상태        | 초안                                                                                                                                                                                                                                                                                                                                       |
-| 최종 수정일 | 2026-12-02                                                                                                                                                                                                                                                                                                                                 |
-| 참조 문서   | [1-domain-definition.md](1-domain-definition.md) (v0.8, 이하 "도메인 정의서"), [2-PRD.md](2-PRD.md) (v0.7, 이하 "PRD"), [3-user-scenario.md](3-user-scenario.md) (v0.4, 이하 "사용자 시나리오"), [4-wireframes.md](4-wireframes.md) (v0.3, 이하 "와이어프레임"), [5-project-principle.md](5-project-principle.md) (v0.5, 이하 "설계 원칙") |
+| 최종 수정일 | 2026-12-03                                                                                                                                                                                                                                                                                                                                 |
+| 참조 문서   | [1-domain-definition.md](1-domain-definition.md) (v0.8, 이하 "도메인 정의서"), [2-PRD.md](2-PRD.md) (v0.9, 이하 "PRD"), [3-user-scenario.md](3-user-scenario.md) (v0.5, 이하 "사용자 시나리오"), [4-wireframes.md](4-wireframes.md) (v0.3, 이하 "와이어프레임"), [5-project-principle.md](5-project-principle.md) (v0.7, 이하 "설계 원칙") |
 
 ### 변경 이력
 
@@ -14,6 +14,8 @@
 | v0.1 | 2026-12-02 | 최초 초안 작성                                                                                                        | chkim1516154 |
 | v0.2 | 2026-12-02 | 미결·가정 사항 가정안으로 확정: AD-01~AD-05, 연관 문구 정리                                                           | chkim1516154 |
 | v0.3 | 2026-12-02 | 문서 간 정합성 점검 반영: 참조 문서 버전 표기 갱신(PRD v0.7, 사용자 시나리오 v0.4, 와이어프레임 v0.3, 설계 원칙 v0.5) | chkim1516154 |
+| v0.4 | 2026-12-03 | 토큰 전달 방식 변경 반영: AccessToken은 로그인·갱신 응답 JSON과 `Authorization: Bearer` 헤더, RefreshToken만 쿠키. 1장 설명, 3.1·3.2·3.3·3.6 시퀀스 수정, 참조 문서 버전 갱신(PRD v0.8, 사용자 시나리오 v0.5, 설계 원칙 v0.6) | chkim1516154 |
+| v0.5 | 2026-12-03 | 구현 코드와 대조: 3.1 JWT 클레임 표현 정정, 참조 문서 버전 갱신(설계 원칙 v0.7) | chkim1516154 |
 
 > 용어, 상태 판정(도메인 정의서 4장), BR, UC, FR, SC, NFR, US, 가정·미결(A, PA, SA, WA, OI, POI, PP)은 참조 문서를 따른다. 이 문서는 구조와 흐름만 그리고 규칙 내용은 ID로만 참조한다. 문서 간 충돌 시 설계 원칙을 따른다. API 상세 명세와 DB DDL은 후속 설계 문서에서 정의한다.
 
@@ -46,8 +48,8 @@ flowchart LR
     POOL -->|"SQL (파라미터 바인딩)"| DB
 ```
 
-- 프론트와 API는 분리 배포하고 프록시 없이 브라우저가 API를 직접 호출한다. API는 `CORS_ORIGIN` 출처만 자격 증명 포함으로 허용하며, 두 호스트는 같은 사이트여야 `SameSite=Lax` 토큰 쿠키가 전송된다(PP-04, 설계 원칙 5.2).
-- 토큰은 HttpOnly 쿠키라 SPA는 읽지 않는다. 로그인 여부는 앱 시작 시 `GET /api/users/me`로 확인한다(FR-04, 설계 원칙 2.2).
+- 프론트와 API는 분리 배포하고 프록시 없이 브라우저가 API를 직접 호출한다. API는 `CORS_ORIGIN` 출처만 자격 증명 포함으로 허용하며, 두 호스트는 같은 사이트여야 `SameSite=Lax` RefreshToken 쿠키가 전송된다. CORS는 `Authorization` 요청 헤더도 허용한다(PP-04, 설계 원칙 5.2).
+- AccessToken은 응답 JSON으로 받아 SPA 메모리(`authStore`)에만 두고 `Authorization: Bearer` 헤더로 보낸다. RefreshToken은 HttpOnly 쿠키라 SPA가 읽지 않는다. 새로고침으로 AccessToken이 사라지면 앱 시작 시 갱신 요청(RT 쿠키)으로 복원하고 `GET /api/users/me`로 로그인 여부를 확인한다(FR-04, 설계 원칙 2.2).
 - 단일 Node 인스턴스 + 단일 PostgreSQL, 커넥션 풀 공유, 캐시 서버 없음(PA-04, NFR-02, P-10). 호스팅 사양은 미결(POI-01).
 - 관련: PP-04, NFR-02, NFR-08, NFR-16, NFR-18, POI-01
 
@@ -95,14 +97,14 @@ sequenceDiagram
         API-->>FE: 401 UNAUTHORIZED (같은 메시지)
         Note over FE: 로그인 요청은 갱신 인터셉터 제외, SC-01에 오류 표시
     else 일치
-        API->>API: tokens.js로 AT, RT 서명 (서로 다른 키, sub와 exp만)
+        API->>API: tokens.js로 AT, RT 서명 (서로 다른 키, 직접 넣는 클레임은 sub뿐)
         API->>DB: INSERT refresh_tokens (SHA-256 해시, expires_at)
-        API-->>FE: 200 + Set-Cookie AT(Path=/api), RT(Path=/api/auth/token)
-        FE->>FE: authStore에 id, name 저장 후 SC-03 이동
+        API-->>FE: 200 JSON accessToken, user(id, name) + Set-Cookie RT(Path=/api/auth/token)
+        FE->>FE: authStore(메모리)에 accessToken, id, name 저장 후 SC-03 이동
     end
 ```
 
-- 두 토큰의 유효기간은 `ACCESS_TOKEN_TTL_SEC`·`REFRESH_TOKEN_TTL_SEC` 하나로 JWT·쿠키·DB 만료를 함께 계산한다(설계 원칙 5.1).
+- 두 토큰의 유효기간은 `ACCESS_TOKEN_TTL_SEC`·`REFRESH_TOKEN_TTL_SEC`로 정한다. RT의 JWT·쿠키·DB 만료는 `REFRESH_TOKEN_TTL_SEC` 하나로 함께 계산한다(설계 원칙 5.1).
 - 로그인 실패는 이메일 존재 여부를 드러내지 않는다(NFR-08, US-02).
 - 관련: FR-02, BR-29, NFR-05, NFR-08, NFR-18, PP-03, PP-08, US-01, US-02
 
@@ -116,7 +118,7 @@ sequenceDiagram
     participant DB as PostgreSQL
 
     par 동시 요청 3건
-        FE->>API: GET /api/schedules 외 2건 (AT 쿠키)
+        FE->>API: GET /api/schedules 외 2건 (Authorization Bearer AT)
         API-->>FE: 401 (AT 만료)
     end
     Note over FE: 진행 중인 갱신 Promise가 없을 때만 만들고 나머지 요청은 같은 Promise를 기다림
@@ -127,14 +129,16 @@ sequenceDiagram
         API-->>FE: 401
         FE->>FE: authStore 비움, queryClient.clear(), SC-01 이동
     else 유효
-        API-->>FE: 204 + Set-Cookie 새 AT (RT는 재발급하지 않음)
-        FE->>API: 원래 요청 3건 각 1회 재시도
+        API-->>FE: 200 JSON 새 accessToken (RT 쿠키는 재설정하지 않음)
+        FE->>FE: authStore에 새 accessToken 저장
+        FE->>API: 원래 요청 3건 각 1회 재시도 (새 Bearer AT)
         API->>DB: auth.js 사용자 존재 확인 후 요청 처리
         API-->>FE: 200
     end
 ```
 
 - 갱신 로직은 `api/client.ts` 한 곳에만 두고, 로그인·갱신 요청 자체의 401은 갱신 대상에서 제외한다(설계 원칙 2.2).
+- 페이지를 새로고침하면 메모리의 AT가 사라지므로 앱 시작 시에도 같은 갱신 요청으로 AT를 먼저 복원한다. 이 갱신이 401이면 비로그인 상태로 SC-01에 간다(설계 원칙 2.2).
 - RT를 회전하지 않으므로 로그인 후 1일이 지나면 갱신이 실패해 다시 로그인한다(PA-03, BR-29). 재시도 후 다시 401이면 AD-02를 따른다.
 - 관련: FR-21, NFR-07, NFR-18, PA-03, US-18, WA-10
 
@@ -149,9 +153,9 @@ sequenceDiagram
 
     FE->>FE: queryFn 실행 시점에 lib/dates.ts로 로컬 now 생성 (쿼리 키에는 넣지 않음)
     FE->>API: GET /api/schedules?now=...&categoryId=...&status=...
-    API->>API: auth.js AT 검증
+    API->>API: auth.js Authorization Bearer AT 검증
     API->>DB: SELECT users WHERE id (탈퇴 사용자 확인)
-    alt AT 무효 또는 사용자 없음
+    alt 헤더 없음·AT 무효·만료 또는 사용자 없음
         API-->>FE: 401 (3.2 흐름)
     else 인증 성공
         API->>API: 입력 검증 (status 필터가 있는데 now 없으면 400)
@@ -255,10 +259,10 @@ sequenceDiagram
     else 일치
         API->>DB: BEGIN, DELETE users WHERE id, COMMIT
         Note over DB: CASCADE로 카테고리, 일정, 반복 시리즈, refresh_tokens 삭제
-        API-->>FE: 204 + 두 쿠키 삭제
+        API-->>FE: 204 + RT 쿠키 삭제
         FE->>FE: authStore 비움, queryClient.clear(), SC-01 이동
     end
-    Note over FE,API: 다른 브라우저의 남은 AT는 auth.js 사용자 확인에서 401, 갱신도 RT 행이 없어 401
+    Note over FE,API: 다른 브라우저의 메모리에 남은 AT는 auth.js 사용자 확인에서 401, 갱신도 RT 행이 없어 401
 ```
 
 - 비밀번호는 최종 확인 시점에 한 번 검증한다(WA-07, PP-11). 불일치를 400으로 주는 이유는 갱신 인터셉터 오동작 방지다(PP-05).

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" font-family='"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'>
+  <title>SC-05 캘린더 주간 뷰 (데스크톱)</title>
+  <desc>docs/4-wireframes.md 3.5 주 뷰 + docs/9-style.md. 2026-11-30~12-06, 오늘(목) 열 강조, 현재 시각 10:00 선, 일정 S1~S6.</desc>
+<rect x="0" y="0" width="1280" height="660" rx="0" fill="#FFFFFF" stroke="none" />
+<rect x="0" y="0" width="1280" height="44" rx="0" fill="#FFFFFF" stroke="none" />
+<line x1="0" y1="44" x2="1280" y2="44" stroke="#E1E1E1"/>
+<text x="16" y="29" font-size="18" font-weight="700" fill="#222222" text-anchor="start" >mycalendar</text>
+<text x="150" y="28" font-size="13" font-weight="400" fill="#222222" text-anchor="start" >목록</text>
+<text x="200" y="28" font-size="13" font-weight="700" fill="#5B5FEF" text-anchor="start" >캘린더</text>
+<rect x="198" y="42" width="43" height="2" rx="0" fill="#5B5FEF" stroke="none" />
+<text x="263" y="28" font-size="13" font-weight="400" fill="#222222" text-anchor="start" >카테고리</text>
+<text x="339" y="28" font-size="13" font-weight="400" fill="#222222" text-anchor="start" >내 정보</text>
+<rect x="1194" y="9" width="70" height="26" rx="2" fill="#FFFFFF" stroke="#CCCCCC" />
+<text x="1229" y="26" font-size="12" font-weight="400" fill="#222222" text-anchor="middle" >로그아웃</text>
+<text x="16" y="76" font-size="14" font-weight="700" fill="#222222" text-anchor="start" >캘린더</text>
+<rect x="1160" y="56" width="104" height="32" rx="2" fill="#5B5FEF" stroke="none" />
+<text x="1212" y="77" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle" >+ 일정 등록</text>
+<rect x="16" y="107" width="26" height="26" rx="2" fill="#FFFFFF" stroke="#CCCCCC" />
+<text x="29" y="125" font-size="14" font-weight="400" fill="#222222" text-anchor="middle" >‹</text>
+<rect x="46" y="107" width="44" height="26" rx="2" fill="#FFFFFF" stroke="#CCCCCC" />
+<text x="68" y="124" font-size="12" font-weight="400" fill="#222222" text-anchor="middle" >오늘</text>
+<rect x="94" y="107" width="26" height="26" rx="2" fill="#FFFFFF" stroke="#CCCCCC" />
+<text x="107" y="125" font-size="14" font-weight="400" fill="#222222" text-anchor="middle" >›</text>
+<text x="134" y="126" font-size="16" font-weight="700" fill="#222222" text-anchor="start" >11.30 - 12.06</text>
+<rect x="562.0" y="107" width="52" height="26" rx="0" fill="#FFFFFF" stroke="#CCCCCC" />
+<text x="588.0" y="124" font-size="12" font-weight="400" fill="#222222" text-anchor="middle" >월간</text>
+<rect x="614.0" y="107" width="52" height="26" rx="0" fill="#5B5FEF" stroke="#5B5FEF" />
+<text x="640.0" y="124" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle" >주간</text>
+<rect x="666.0" y="107" width="52" height="26" rx="0" fill="#FFFFFF" stroke="#CCCCCC" />
+<text x="692.0" y="124" font-size="12" font-weight="400" fill="#222222" text-anchor="middle" >일간</text>
+<rect x="16" y="148" width="1248" height="28" rx="0" fill="#F7F8FA" stroke="none" />
+<text x="100.0" y="167" font-size="12" font-weight="400" fill="#222222" text-anchor="start" >11.30 월</text>
+<text x="267.42857142857144" y="167" font-size="12" font-weight="400" fill="#222222" text-anchor="start" >1 화</text>
+<text x="434.85714285714283" y="167" font-size="12" font-weight="400" fill="#222222" text-anchor="start" >2 수</text>
+<text x="602.2857142857142" y="167" font-size="12" font-weight="700" fill="#222222" text-anchor="start" >3 목</text>
+<text x="769.7142857142857" y="167" font-size="12" font-weight="400" fill="#222222" text-anchor="start" >4 금</text>
+<text x="937.1428571428571" y="167" font-size="12" font-weight="400" fill="#222222" text-anchor="start" >5 토</text>
+<text x="1104.5714285714284" y="167" font-size="12" font-weight="400" fill="#E5383B" text-anchor="start" >6 일</text>
+<rect x="16" y="176" width="76" height="54" rx="0" fill="#F7F8FA" stroke="none" />
+<text x="84" y="194" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >종일</text>
+<rect x="594.2857142857142" y="176" width="167.42857142857142" height="54" rx="0" fill="#F3F8FD" stroke="none" />
+<rect x="95.0" y="180" width="328.85714285714283" height="20" rx="2" fill="#EEF0FF" stroke="none" />
+<rect x="95.0" y="180" width="3" height="20" rx="0" fill="#5B5FEF" stroke="none" />
+<clipPath id="c7"><rect x="101.0" y="180" width="318.85714285714283" height="20"/></clipPath>
+<text x="103.0" y="194" font-size="12" font-weight="400" fill="#999999" text-anchor="start" clip-path="url(#c7)" text-decoration="line-through">과제 1</text>
+<rect x="429.85714285714283" y="180" width="161.42857142857142" height="20" rx="2" fill="#EEF0FF" stroke="none" />
+<rect x="429.85714285714283" y="180" width="3" height="20" rx="0" fill="#5B5FEF" stroke="none" />
+<clipPath id="c8"><rect x="435.85714285714283" y="180" width="151.42857142857142" height="20"/></clipPath>
+<text x="437.85714285714283" y="194" font-size="12" font-weight="400" fill="#222222" text-anchor="start" clip-path="url(#c8)" >보고서 제출</text>
+<rect x="764.7142857142857" y="180" width="161.42857142857142" height="20" rx="2" fill="#EEF0FF" stroke="none" />
+<rect x="764.7142857142857" y="180" width="3" height="20" rx="0" fill="#5B5FEF" stroke="none" />
+<clipPath id="c9"><rect x="770.7142857142857" y="180" width="151.42857142857142" height="20"/></clipPath>
+<text x="772.7142857142857" y="194" font-size="12" font-weight="400" fill="#222222" text-anchor="start" clip-path="url(#c9)" >독서 모임</text>
+<rect x="262.42857142857144" y="203" width="831.1428571428571" height="20" rx="2" fill="#EEF0FF" stroke="none" />
+<rect x="262.42857142857144" y="203" width="3" height="20" rx="0" fill="#5B5FEF" stroke="none" />
+<clipPath id="c10"><rect x="268.42857142857144" y="203" width="821.1428571428571" height="20"/></clipPath>
+<text x="270.42857142857144" y="217" font-size="12" font-weight="400" fill="#222222" text-anchor="start" clip-path="url(#c10)" >기말 프로젝트</text>
+<line x1="16" y1="230" x2="1264" y2="230" stroke="#666666"/>
+<rect x="16" y="230" width="76" height="400" rx="0" fill="#F7F8FA" stroke="none" />
+<rect x="594.2857142857142" y="230" width="167.42857142857142" height="400" rx="0" fill="#F3F8FD" stroke="none" />
+<line x1="92" y1="230" x2="1264" y2="230" stroke="#E1E1E1"/>
+<text x="84" y="244" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >오전 8시</text>
+<line x1="92" y1="270" x2="1264" y2="270" stroke="#E1E1E1"/>
+<text x="84" y="284" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >9시</text>
+<line x1="92" y1="310" x2="1264" y2="310" stroke="#E1E1E1"/>
+<text x="84" y="324" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >10시</text>
+<line x1="92" y1="350" x2="1264" y2="350" stroke="#E1E1E1"/>
+<text x="84" y="364" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >11시</text>
+<line x1="92" y1="390" x2="1264" y2="390" stroke="#E1E1E1"/>
+<text x="84" y="404" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >오후 12시</text>
+<line x1="92" y1="430" x2="1264" y2="430" stroke="#E1E1E1"/>
+<text x="84" y="444" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >1시</text>
+<line x1="92" y1="470" x2="1264" y2="470" stroke="#E1E1E1"/>
+<text x="84" y="484" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >2시</text>
+<line x1="92" y1="510" x2="1264" y2="510" stroke="#E1E1E1"/>
+<text x="84" y="524" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >3시</text>
+<line x1="92" y1="550" x2="1264" y2="550" stroke="#E1E1E1"/>
+<text x="84" y="564" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >4시</text>
+<line x1="92" y1="590" x2="1264" y2="590" stroke="#E1E1E1"/>
+<text x="84" y="604" font-size="12" font-weight="400" fill="#666666" text-anchor="end" >5시</text>
+<line x1="92.0" y1="148" x2="92.0" y2="630" stroke="#E1E1E1"/>
+<line x1="259.42857142857144" y1="148" x2="259.42857142857144" y2="630" stroke="#E1E1E1"/>
+<line x1="426.85714285714283" y1="148" x2="426.85714285714283" y2="630" stroke="#E1E1E1"/>
+<line x1="594.2857142857142" y1="148" x2="594.2857142857142" y2="630" stroke="#E1E1E1"/>
+<line x1="761.7142857142857" y1="148" x2="761.7142857142857" y2="630" stroke="#E1E1E1"/>
+<line x1="929.1428571428571" y1="148" x2="929.1428571428571" y2="630" stroke="#E1E1E1"/>
+<line x1="1096.5714285714284" y1="148" x2="1096.5714285714284" y2="630" stroke="#E1E1E1"/>
+<line x1="1264.0" y1="148" x2="1264.0" y2="630" stroke="#E1E1E1"/>
+<rect x="16" y="148" width="1248" height="482" rx="0" fill="none" stroke="#E1E1E1" />
+<rect x="597.2857142857142" y="271" width="161.42857142857142" height="38" rx="2" fill="#EEF0FF" stroke="none" />
+<rect x="597.2857142857142" y="271" width="3" height="38" rx="0" fill="#5B5FEF" stroke="none" />
+<text x="605.2857142857142" y="287" font-size="12" font-weight="700" fill="#222222" text-anchor="start" >팀 회의</text>
+<text x="605.2857142857142" y="302" font-size="11" font-weight="400" fill="#666666" text-anchor="start" >09:00 ~ 10:00</text>
+<rect x="597.2857142857142" y="471" width="161.42857142857142" height="38" rx="2" fill="#EEF0FF" stroke="none" />
+<rect x="597.2857142857142" y="471" width="3" height="38" rx="0" fill="#5B5FEF" stroke="none" />
+<text x="605.2857142857142" y="487" font-size="12" font-weight="700" fill="#222222" text-anchor="start" >치과 예약</text>
+<text x="605.2857142857142" y="502" font-size="11" font-weight="400" fill="#666666" text-anchor="start" >14:00 ~ 15:00</text>
+<line x1="594.2857142857142" y1="310" x2="761.7142857142857" y2="310" stroke="#F05A3C"/>
+<path d="M594.2857142857142 306 L600.2857142857142 310 L594.2857142857142 314 Z" fill="#F05A3C"/>
+<text x="1258" y="648" font-size="11" font-weight="400" fill="#999999" text-anchor="end" >↕ 오전 12시~7시, 오후 6시~11시는 세로 스크롤</text>
+</svg>
