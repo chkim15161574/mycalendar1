@@ -122,6 +122,13 @@ describe('router (FE-03 라우트 보호)', () => {
     expect(router.state.location.pathname).toBe('/');
   });
 
+  it('없는 경로는 / 로 이동한다', async () => {
+    refreshSucceeds();
+    const { router } = setup(['/133123213']);
+    expect(await screen.findByRole('heading', { name: '일정 목록' })).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/');
+  });
+
   it('isSessionChecked true+AT 없음이면 갱신 없이 / 에서 /login 으로 이동한다', async () => {
     useAuthStore.getState().setSessionChecked();
     const { router } = setup(['/']);

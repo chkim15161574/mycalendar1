@@ -80,6 +80,8 @@ export const routes: RouteObject[] = [
       { path: 'signup', element: <SignupPage /> },
     ],
   },
+  // 없는 경로는 첫 화면으로(미로그인이면 RequireAuth가 다시 /login으로 보낸다)
+  { path: '*', element: <Navigate to="/" replace /> },
 ];
 
 export const router = createBrowserRouter(routes);
