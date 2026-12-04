@@ -80,3 +80,4 @@ CREATE INDEX schedules_series_id_idx          ON schedules (series_id);
 CREATE INDEX recurrence_series_user_id_idx    ON recurrence_series (user_id);
 CREATE INDEX refresh_tokens_user_id_idx       ON refresh_tokens (user_id);
 CREATE INDEX refresh_tokens_expires_at_idx    ON refresh_tokens (expires_at);
+
