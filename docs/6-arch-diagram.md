@@ -2,9 +2,9 @@
 
 | 항목        | 내용                                                                                                                                                                                                                                                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 문서 버전   | v0.5                                                                                                                                                                                                                                                                                                                                       |
+| 문서 버전   | v0.6                                                                                                                                                                                                                                                                                                                                       |
 | 상태        | 초안                                                                                                                                                                                                                                                                                                                                       |
-| 최종 수정일 | 2026-12-03                                                                                                                                                                                                                                                                                                                                 |
+| 최종 수정일 | 2026-12-04                                                                                                                                                                                                                                                                                                                                 |
 | 참조 문서   | [1-domain-definition.md](1-domain-definition.md) (v0.8, 이하 "도메인 정의서"), [2-PRD.md](2-PRD.md) (v0.9, 이하 "PRD"), [3-user-scenario.md](3-user-scenario.md) (v0.5, 이하 "사용자 시나리오"), [4-wireframes.md](4-wireframes.md) (v0.3, 이하 "와이어프레임"), [5-project-principle.md](5-project-principle.md) (v0.7, 이하 "설계 원칙") |
 
 ### 변경 이력
@@ -16,6 +16,7 @@
 | v0.3 | 2026-12-02 | 문서 간 정합성 점검 반영: 참조 문서 버전 표기 갱신(PRD v0.7, 사용자 시나리오 v0.4, 와이어프레임 v0.3, 설계 원칙 v0.5) | chkim1516154 |
 | v0.4 | 2026-12-03 | 토큰 전달 방식 변경 반영: AccessToken은 로그인·갱신 응답 JSON과 `Authorization: Bearer` 헤더, RefreshToken만 쿠키. 1장 설명, 3.1·3.2·3.3·3.6 시퀀스 수정, 참조 문서 버전 갱신(PRD v0.8, 사용자 시나리오 v0.5, 설계 원칙 v0.6) | chkim1516154 |
 | v0.5 | 2026-12-03 | 구현 코드와 대조: 3.1 JWT 클레임 표현 정정, 참조 문서 버전 갱신(설계 원칙 v0.7) | chkim1516154 |
+| v0.6 | 2026-12-04 | 코드와 대조: 토큰 갱신 시퀀스의 RefreshToken 조회 조건, 목록 응답 항목 필드(categoryName, now 있을 때만 status) 정정 | chkim1516154 |
 
 > 용어, 상태 판정(도메인 정의서 4장), BR, UC, FR, SC, NFR, US, 가정·미결(A, PA, SA, WA, OI, POI, PP)은 참조 문서를 따른다. 이 문서는 구조와 흐름만 그리고 규칙 내용은 ID로만 참조한다. 문서 간 충돌 시 설계 원칙을 따른다. API 상세 명세와 DB DDL은 후속 설계 문서에서 정의한다.
 
@@ -124,7 +125,7 @@ sequenceDiagram
     Note over FE: 진행 중인 갱신 Promise가 없을 때만 만들고 나머지 요청은 같은 Promise를 기다림
     FE->>API: POST /api/auth/token/refresh (RT 쿠키)
     API->>API: RT 서명·만료 검증
-    API->>DB: SELECT refresh_tokens WHERE token_hash
+    API->>DB: SELECT refresh_tokens WHERE user_id, token_hash, expires_at > now()
     alt 서명·만료 실패 또는 행 없음 (로그아웃, 탈퇴)
         API-->>FE: 401
         FE->>FE: authStore 비움, queryClient.clear(), SC-01 이동
@@ -162,7 +163,7 @@ sequenceDiagram
         API->>DB: SELECT 일정 + 시리즈 JOIN WHERE user_id, categoryId, 기간
         DB-->>API: 일정 행 (DATE, TIME은 문자열)
         API->>API: status.js로 행마다 상태 판정 후 status 필터 적용
-        API-->>FE: 200 일정 목록 (각 항목에 status, seriesId, frequency)
+        API-->>FE: 200 일정 목록 (각 항목에 seriesId, frequency, categoryName, now가 있으면 status)
         FE->>FE: 응답 status를 그대로 표시
     end
 ```

@@ -2,9 +2,9 @@
 
 | 항목        | 내용                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 문서 버전   | v0.4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 문서 버전   | v0.5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | 상태        | 초안                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 최종 수정일 | 2026-12-03                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 최종 수정일 | 2026-12-04                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | 참조 문서   | [1-domain-definition.md](1-domain-definition.md) (v0.8, 이하 "도메인 정의서"), [2-PRD.md](2-PRD.md) (v0.10, 이하 "PRD"), [3-user-scenario.md](3-user-scenario.md) (v0.5, 이하 "사용자 시나리오"), [4-wireframes.md](4-wireframes.md) (v0.4, 이하 "와이어프레임"), [5-project-principle.md](5-project-principle.md) (v0.8, 이하 "설계 원칙"), [6-arch-diagram.md](6-arch-diagram.md) (v0.5, 이하 "아키텍처"), [7-erd.md](7-erd.md) (v0.1, 이하 "ERD"), [usecase.md](usecase.md), `backend/db/migrations/001_init.sql`(ERD 기반 DDL, DB-01에서 `schema.sql` 이관), `backend/swagger.yaml`(API 명세) |
 
 ### 변경 이력
@@ -15,6 +15,7 @@
 | v0.2 | 2026-12-03 | 토큰 전달 방식 변경(PRD v0.8, 설계 원칙 v0.6) 반영: BE-03·05·06·07, FE-02·03·04 작업·완료 조건 문구에서 AccessToken 쿠키·갱신 204 표현을 응답 JSON·`Authorization: Bearer`·갱신 200으로 수정(체크 상태 변경 없음) | chkim1516154 |
 | v0.3 | 2026-12-03 | 백엔드 코드와 대조: 참조 문서(001_init.sql·swagger.yaml), BE-01 test 스크립트, BE-03 app.js 조립 순서·CORS 옵션, BE-06 refreshTokens.repository 시그니처, PL-02 API 명세 출처 수정(체크 상태 변경 없음) | chkim1516154 |
 | v0.4 | 2026-12-03 | 구현 반영: FE-19(P1 다크 모드, FR-22) 추가·완료 표시, BE-15 "프론트에 회차 계산 코드가 없다" 확인 체크, 합계 갱신 | chkim1516154 |
+| v0.5 | 2026-12-04 | 코드와 대조: BE-01 npm 스크립트·개발 의존성, BE-18·PL-06 경로 반영 완료 표기, PL-05 주석 표기, FE-01 개발 의존성·경로 수·authStore 필드, FE-07 404 처리, FE-15 산출물 정정(체크 상태 변경 없음) | chkim1516154 |
 
 > 용어, BR, UC, FR, SC, NFR, US, 가정·미결(A, PA, SA, WA, OI, POI, PP, AD, ERD)은 참조 문서를 따르며 이 문서는 ID로만 참조한다. 문서 간 충돌 시 설계 원칙을 따른다(아키텍처 머리말). 이 문서는 "무엇을 어떤 순서로 만들고 언제 끝났다고 보는지"만 정한다.
 
@@ -219,7 +220,7 @@ flowchart LR
 
 - 목적: 설계 원칙 6.2 구조의 백엔드 패키지와 환경 변수 단일 진입점을 만든다.
 - 수행 작업:
-  1. `backend/package.json`: `"type": "module"`, scripts `dev`(`node --watch --env-file=.env src/server.js`), `start`, `test`(`node --env-file=.env.test --test --test-concurrency=1 test/`, 통합 테스트가 같은 DB를 공유하므로 직렬 실행), `lint`, `migrate`. 의존성 `express@5`, `pg`, `jsonwebtoken`, `bcrypt`, `cookie-parser`, `cors`(필요 시 `date-fns`), 개발 의존성 `eslint`, `prettier`, `supertest`(설계 원칙 2.3).
+  1. `backend/package.json`: `"type": "module"`, scripts `dev`(`node --watch --env-file=.env src/server.js`), `start`(`--env-file-if-exists=.env`), `test`(`node --env-file=.env.test --test --test-concurrency=1 test/`, 통합 테스트가 같은 DB를 공유하므로 직렬 실행), `test:coverage`, `lint`, `migrate`, `migrate:test`. 의존성 `express@5`, `pg`, `jsonwebtoken`, `bcrypt`, `cookie-parser`, `cors`(필요 시 `date-fns`), 개발 의존성 `eslint`, `@eslint/js`, `globals`, `prettier`, `supertest`, `swagger-ui-express`, `yaml`(설계 원칙 2.3, 5.6).
   2. ESLint flat config(recommended + `eqeqeq`, `no-unused-vars` 오류), `.prettierrc`(`printWidth: 100`, `singleQuote: true`)(설계 원칙 4.5).
   3. `backend/.env.example`: 설계 원칙 5.1 표의 백엔드 변수와 기본값(서명 키는 빈 값). 저장소 루트 `.gitignore`에 `node_modules`, `dist`, `.env`, `.env.*`(단 `!.env.example`), `coverage`.
   4. `src/config.js`: `process.env`를 읽는 유일한 파일. 설계 원칙 5.1 검증(필수값 누락, 두 서명 키 동일, TTL 양의 정수 아님, `ACCESS_TOKEN_TTL_SEC` ≥ `REFRESH_TOKEN_TTL_SEC`, `CORS_ORIGIN`에 `*`)에 해당하면 예외를 던진다. `CORS_ORIGIN`은 쉼표로 나눈 배열로 내보낸다.
@@ -526,7 +527,7 @@ flowchart LR
 
 - 목적: FR-07(UC-05 나머지 수용 기준)을 구현한다. P0 전체 완료 후 착수한다.
 - 수행 작업:
-  1. 경로(설계 원칙 3.3에 없음, PL-06): `PATCH /api/categories/:id`(본문 `name`), `DELETE /api/categories/:id`. 착수 전 설계 원칙 3.3 표에 추가한다.
+  1. 경로(설계 원칙 3.3에 반영됨, PL-06): `PATCH /api/categories/:id`(본문 `name`), `DELETE /api/categories/:id`.
   2. 이름 변경: 기본 카테고리는 400 거부(BR-11), 중복 409, 0행 404.
   3. 삭제: 기본 카테고리 거부(BR-11) → `withTransaction`으로 소속 일정(회차 포함) `category_id`를 기본 카테고리로 UPDATE → 카테고리 DELETE(BR-13, NFR-12, ERD 4장).
   4. 통합 테스트 추가.
@@ -544,10 +545,10 @@ flowchart LR
 
 - 목적: 설계 원칙 6.3 구조의 Vite 앱과 공통 기반(스토어, 날짜 유틸, 스타일 구간)을 만든다.
 - 수행 작업:
-  1. `frontend/`에 Vite React 19 + TS 앱 생성. 의존성 `react-router`, `@tanstack/react-query`, `zustand`, `date-fns`, `@fullcalendar/*`(FE-12에서 사용), 개발 의존성 `vitest`, `@testing-library/*`, `typescript-eslint`, `eslint-plugin-react-hooks`, `prettier`.
+  1. `frontend/`에 Vite React 19 + TS 앱 생성. 의존성 `react-router`, `@tanstack/react-query`, `zustand`, `date-fns`, `@fullcalendar/*`(FE-12에서 사용), 개발 의존성 `vitest`, `@vitest/coverage-v8`, `jsdom`, `@testing-library/*`, `typescript-eslint`, `@eslint/js`, `globals`, `eslint-plugin-react-hooks`, `prettier`.
   2. `tsconfig.json` `strict: true`, ESLint flat config, `.prettierrc`(설계 원칙 4.5). `vite.config.ts`는 프록시 없음(PP-04). `.env.example`에 `VITE_API_BASE_URL=http://localhost:3000/api`.
-  3. `src/main.tsx`(QueryClientProvider, RouterProvider), `src/router.tsx`(6.4 경로 6개를 빈 페이지 컴포넌트로 등록), `src/pages/*.tsx` 7개 빈 파일(`LoginPage`, `SignupPage`, `ScheduleListPage`, `ScheduleFormPage`, `CalendarPage`, `MyInfoPage`, `CategoryPage`).
-  4. `src/stores/authStore.ts`(`accessToken: string | null`(메모리 전용, 웹 저장소 사용 금지), `user: {id, name} | null`, `setAccessToken`, `setUser`, `clear`), `src/stores/uiStore.ts`(목록 필터 `categoryId`·`status`, 캘린더 `view`·`date`)(설계 원칙 2.2).
+  3. `src/main.tsx`(QueryClientProvider, RouterProvider), `src/router.tsx`(6.4 경로 8개를 빈 페이지 컴포넌트로 등록), `src/pages/*.tsx` 7개 빈 파일(`LoginPage`, `SignupPage`, `ScheduleListPage`, `ScheduleFormPage`, `CalendarPage`, `MyInfoPage`, `CategoryPage`).
+  4. `src/stores/authStore.ts`(`accessToken: string | null`(메모리 전용, 웹 저장소 사용 금지), `user: {id, name} | null`, `isSessionChecked`, `setAccessToken`, `setUser`, `setSessionChecked`, `clear`), `src/stores/uiStore.ts`(목록 필터 `categoryId`·`status`, 캘린더 `view`·`date`)(설계 원칙 2.2).
   5. `src/lib/dates.ts`: `getLocalNow()` → `YYYY-MM-DDTHH:mm`, 기간 표시 포맷(`formatPeriod`: 종일 `(종일)`, 같은 날 시각 `HH:mm ~ HH:mm`, 와이어프레임 3.3). `dates.test.ts`.
   6. `src/styles/`: 전역 CSS, 구간 변수(≤767, 768~1023, ≥1024)(NFR-14).
 - 산출물: `frontend/` 골격, stores 2개, `lib/dates.ts`·테스트
@@ -646,7 +647,7 @@ flowchart LR
 - 수행 작업:
   1. `features/schedules/hooks.ts`: `useSchedule(id)`(`['schedules', 'detail', id]`), `useCreateSchedule`, `useUpdateSchedule`(성공 시 `['schedules']` 무효화).
   2. `features/schedules/ScheduleForm.tsx`: 제목·설명·카테고리 선택(미선택=기본, `useCategories`)·종일 토글(등록 기본 켜짐, 끄면 시각 입력 표시, 다시 켜면 시각 비움)·시작/종료 날짜(`<input type="date">`)·시각(`<input type="time">`). 초기값은 WA-03. 클라이언트 보조 검증 + 서버 `fields` 필드별 표시(WA-04).
-  3. `pages/ScheduleFormPage.tsx`: `/schedules/new`, `/schedules/:id/edit`. 저장·취소 후 진입 화면으로 복귀(라우터 state의 `from`, 없으면 `/`)(WA-02). 404면 "일정을 찾을 수 없습니다" 후 `/`.
+  3. `pages/ScheduleFormPage.tsx`: `/schedules/new`, `/schedules/:id/edit`. 저장·취소 후 진입 화면으로 복귀(라우터 state의 `from`, 없으면 `/`)(WA-02). 404면 "일정을 찾을 수 없습니다"와 [목록으로] 링크 표시(자동 이동 없음).
 - 산출물: ScheduleForm, ScheduleFormPage, schedules hooks 일부
 - 완료 조건:
   - [x] US-07 1~4단계(연동 BE-11): 종일 일정 3건이 등록되고 카테고리 미선택 일정이 `기본`으로 저장된다(BR-09).
@@ -777,7 +778,7 @@ flowchart LR
 
 - 목적: FR-07 화면 요소를 추가한다.
 - 수행 작업: `CategoryList`에 [이름 변경](인라인 입력)·[삭제](ConfirmDialog) 추가, 기본 카테고리에는 표시하지 않음. 삭제 성공 시 `['categories']`와 `['schedules']` 무효화(일정 카테고리 이동 반영).
-- 산출물: CategoryList 확장, hooks 2개, `api/categories.ts`·`types.ts` 경로 추가
+- 산출물: CategoryList 확장, hooks 2개(api 함수는 기존 `renameCategory`·`deleteCategory` 사용)
 - 완료 조건:
   - [ ] 이름 변경·중복 오류·삭제 후 목록 반영이 된다(BR-12).
   - [ ] 기본 카테고리에 두 버튼이 없다(BR-11).
@@ -866,8 +867,8 @@ BE-01 → DB-02(DB-01) → DB-03 → BE-03(BE-02) → BE-04 → BE-05 → BE-08 
 | PL-02 | 설계 원칙·아키텍처가 "API 명세에서 정함"으로 미룬 세부(응답 본문: 가입 201·로그인 200의 사용자 `id`·`name`, 반복 등록 201 본문(AD-04), 단건·완료 처리 응답, 상태 값 문자열 `NOT_STARTED`/`IN_PROGRESS`/`DONE`/`OVERDUE`, 쿠키 이름, `fields`의 중첩 키 표기, 목록 항목의 카테고리 이름 포함)는 `backend/swagger.yaml`(API 명세)에서 정하고 FE-02 `api/types.ts`가 이를 따른다(PP-14). 단건 조회·수정·완료 응답에는 `now`가 없으므로 `status`를 넣지 않는다. | PP-14, AD-04, SA-03, 설계 원칙 3.3   | FE-02, BE-05, BE-11~BE-16      |
 | PL-03 | `scripts/migrate.js`는 `src/` 밖 독립 스크립트라 `config.js`(서명 키 등 전체 필수값 검증)를 import하지 않고 `DATABASE_URL`만 직접 읽는다. `schema_migrations` 컬럼(`filename`, `applied_at`)은 문서에 정의가 없어 이 계획에서 정한다.                                                                                                              | 설계 원칙 5.1, 5.4                   | DB-02                           |
 | PL-04 | 문자열 길이 상한(SA-04 미결, PP-07·ERD-01은 API 명세로 미룸)은 `lib/validate.js` 상수로 한 곳에 두고 임시값(제목 100자, 설명 1,000자, 사용자 이름 50자, 카테고리 이름 30자, 이메일 254자)을 쓴다. 카테고리 이름은 앞뒤 공백을 제거해 저장하고 대소문자는 구분한다(DB UNIQUE 그대로). SA-04 확정 시 상수만 바꾼다.                                       | SA-04, PP-07, ERD-01, NFR-09         | BE-02, BE-05, BE-08, BE-10      |
-| PL-05 | 목록 기본 정렬(OI-03 미결)은 API 결과를 결정적으로 만들기 위해 `start_date, start_time NULLS FIRST, id` 오름차순으로 임시 고정한다(`// shortcut:` 주석). 카테고리 목록은 기본 카테고리 먼저, 이후 `id` 순. FR-16(P1)은 OI-03 확정 후 클라이언트 정렬로 구현한다.                                                                                     | OI-03, FR-16, PA-05                  | BE-08, BE-12, FE-18             |
-| PL-06 | FR-07(P1) API 경로가 설계 원칙 3.3에 없어 3.3 명명 규칙에 따라 `PATCH`·`DELETE /api/categories/:id`로 가정한다. 착수 전 설계 원칙 3.3 갱신이 필요하다.                                                                                                                                                                                       | FR-07, 설계 원칙 3.3, P-03           | BE-18, FE-15                    |
+| PL-05 | 목록 기본 정렬(OI-03 미결)은 API 결과를 결정적으로 만들기 위해 `start_date, start_time NULLS FIRST, id` 오름차순으로 임시 고정한다(`PL-05` ID 주석). 카테고리 목록은 기본 카테고리 먼저, 이후 `id` 순. FR-16(P1)은 OI-03 확정 후 클라이언트 정렬로 구현한다.                                                                                     | OI-03, FR-16, PA-05                  | BE-08, BE-12, FE-18             |
+| PL-06 | FR-07(P1) API 경로는 3.3 명명 규칙에 따라 `PATCH`·`DELETE /api/categories/:id`로 정했고 설계 원칙 3.3에 반영되었다.                                                                                                                                                                                       | FR-07, 설계 원칙 3.3, P-03           | BE-18, FE-15                    |
 | PL-07 | 캘린더 주 시작 요일(SA-06 미결)은 FullCalendar `firstDay` 상수 하나로 두고 와이어프레임 3.5 도식대로 월요일(1)로 가정한다. 테스트는 요일과 무관한 항목만 확인한다(SA-06 처리와 같음).                                                                                                                                                         | SA-06, FR-13                         | FE-12                           |
 | PL-08 | `PATCH /api/users/me`는 `name`만 반영하고 본문의 다른 키(`email` 등)는 무시한다(SA-03은 "이메일이 바뀌지 않음"만 요구). 이 경로와 `PUT /api/users/me/password`는 BE Task로 따로 두지 않고 FE-13에서 백엔드 부분을 함께 구현한다(PRD M4 배치).                                                                                                 | SA-03, BR-04, PRD 8장 M4             | FE-13                           |
 | PL-09 | FR-15(P1)는 OI-04가 "자동 구분 색상"으로 확정되는 경우만 이 계획에 포함한다(DB 변경 없음). 사용자 지정 색상이면 별도 계획이 필요하다.                                                                                                                                                                                                         | OI-04, FR-15                         | FE-17                           |

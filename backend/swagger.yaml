@@ -5,9 +5,9 @@ info:
   description: |
     인증된 사용자의 개인 일정·반복 일정·카테고리 관리 API.
 
-    - 근거 문서: docs/1-domain-definition.md(v0.8), 2-PRD.md(v0.8), 3-user-scenario.md(v0.5),
-      4-wireframes.md(v0.3), 5-project-principle.md(v0.6, 이하 "설계 원칙"), 6-arch-diagram.md(v0.4),
-      7-erd.md(v0.1), 8-plan.md(v0.2), backend/db/migrations/001_init.sql.
+    - 근거 문서: docs/1-domain-definition.md(v0.8), 2-PRD.md(v0.11), 3-user-scenario.md(v0.5),
+      4-wireframes.md(v0.3), 5-project-principle.md(v0.9, 이하 "설계 원칙"), 6-arch-diagram.md(v0.6),
+      7-erd.md(v0.1), 8-plan.md(v0.5), backend/db/migrations/001_init.sql.
     - 경로·메서드·성공 코드는 설계 원칙 3.3 표를 따른다. 실제 경로 = servers url(`/api`까지 포함) + 아래 경로.
     - JSON 키는 camelCase(도메인 정의서 3장). 일자는 `YYYY-MM-DD`, 시각은 `HH:mm`, now는 `YYYY-MM-DDTHH:mm`
       문자열이며 시간대 정보가 없다(사용자 로컬 기준, BR-19, NFR-11, P-05).
@@ -360,7 +360,7 @@ paths:
       operationId: renameCategory
       summary: (P1) 카테고리 이름 변경
       description: |
-        **P1, PL-06 가정** — 설계 원칙 3.3에 없는 경로이며 착수 전 3.3 갱신이 필요하다.
+        **P1** — 설계 원칙 3.3.
         기본 카테고리 이름 변경은 400 `VALIDATION_FAILED`(BR-11), 중복 이름은 409, 없는·타인 카테고리는 404.
         관련: FR-07, UC-05, BR-11, BR-12, PL-06
       requestBody:
@@ -397,7 +397,7 @@ paths:
       operationId: deleteCategory
       summary: (P1) 카테고리 삭제
       description: |
-        **P1, PL-06 가정** — 설계 원칙 3.3에 없는 경로이며 착수 전 3.3 갱신이 필요하다.
+        **P1** — 설계 원칙 3.3.
         소속 일정(반복 회차 포함)을 기본 카테고리로 옮긴 뒤 카테고리를 삭제한다(한 트랜잭션, BR-13, NFR-12).
         기본 카테고리 삭제는 400 `VALIDATION_FAILED`(BR-11), 없는·타인 카테고리는 404.
         관련: FR-07, UC-05, BR-11, BR-13, PL-06
@@ -1367,6 +1367,6 @@ components:
           maximum: 366
         scheduleIds:
           type: array
-          description: 생성된 회차 일정 ID(시작일자 오름차순)
+          description: 생성된 회차 일정 ID(순서 보장 없음)
           items:
             type: integer
