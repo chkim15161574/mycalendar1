@@ -275,6 +275,7 @@ body {
 
 .auth-page .btn-primary {
   width: 100%;
+  justify-content: center;
 }
 
 .auth-switch {
