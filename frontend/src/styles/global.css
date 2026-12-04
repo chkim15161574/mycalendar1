@@ -570,6 +570,13 @@ body {
   font-size: 12px;
 }
 
+/* 태블릿·데스크톱 월 뷰: 6주 행이 화면 아래까지 차도록 높이 확보(224px = 상단 바·제목·툴바·요일 행·본문 여백 실측값) */
+@media (min-width: 768px) {
+  .fc .fc-dayGridMonth-view .fc-daygrid-day-frame {
+    min-height: max(64px, calc((100vh - 224px) / 6));
+  }
+}
+
 .fc .fc-daygrid-event-dot {
   border-color: var(--color-primary);
 }

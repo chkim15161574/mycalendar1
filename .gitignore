@@ -1,3 +1,9 @@
+# playwright-mcp Temporary File 
+.playwright-mcp/
+
+# E2E Test Report
+e2e/
+
 # Logs
 logs
 *.log
@@ -155,3 +161,5 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+
